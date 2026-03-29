@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret April Portal | Three Keys</title>
+    <link rel="shortcut icon" href="./april.png" type="image/x-icon">
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <!-- Password Entry Screen -->
+    <div id="passwordScreen" class="password-container">
+        <div class="lock-icon">🔐</div>
+        <h1>Three Keys to April</h1>
+        <p class="subtitle">Choose your path. Enter the password. Prove who you are.</p>
+
+        <div class="categories">
+            <div class="category-card" data-category="blood">
+                <div class="category-emoji">🩸</div>
+                <div class="category-name">BLOOD</div>
+                <div class="category-hint">"Bound by family"</div>
+            </div>
+            <div class="category-card" data-category="love">
+                <div class="category-emoji">❤️</div>
+                <div class="category-name">LOVE</div>
+                <div class="category-hint">"Where the heart belongs"</div>
+            </div>
+            <div class="category-card" data-category="other">
+                <div class="category-emoji">✨</div>
+                <div class="category-name">OTHER</div>
+                <div class="category-hint">"Chosen family & soul tribe"</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="password">Enter the password for this category:</label>
+            <div class="password-input-wrapper">
+                <input type="text" id="password" placeholder="Type the password..." autocomplete="off">
+                <button id="submitBtn">Unlock →</button>
+            </div>
+        </div>
+
+        <div id="errorMessage" class="error-message">
+            ❌ Wrong password. That's not who you are to me...
+        </div>
+        <div class="attempt-counter" id="attemptCounter"></div>
+    </div>
+
+    <!-- April Landing Page (Hidden until correct password) -->
+    <div id="aprilLanding" class="april-landing">
+        <div class="april-hero">
+            <div class="april-badge">✦ APRIL 2026 ✦</div>
+            <h1 class="april-title">Blossom & Renewal</h1>
+            <p class="april-subtitle">A month of fresh starts, gentle growth, and beautiful moments</p>
+        </div>
+        <div class="april-content">
+            <div class="welcome-message">
+                <h2 id="welcomeName">Welcome, Beloved One ✨</h2>
+                <p id="welcomeMessage">You found your way. April is brighter with you here.</p>
+            </div>
+
+            <div id="relationshipReveal" class="relationship-reveal">
+                <!-- Dynamic content based on category -->
+            </div>
+
+            <div class="april-grid">
+                <div class="april-card">
+                    <div class="card-icon">🌱</div>
+                    <div class="card-title">April Intentions</div>
+                    <div class="card-desc">Growth over perfection. Gentle steps forward.</div>
+                </div>
+                <div class="april-card">
+                    <div class="card-icon">🌸</div>
+                    <div class="card-title">Moments of Joy</div>
+                    <div class="card-desc">Cherishing the small, beautiful things.</div>
+                </div>
+                <div class="april-card">
+                    <div class="card-icon">📖</div>
+                    <div class="card-title">Spring Reading</div>
+                    <div class="card-desc">Poetry, renewal, and stories that bloom.</div>
+                </div>
+                <div class="april-card">
+                    <div class="card-icon">🎨</div>
+                    <div class="card-title">Creative Project</div>
+                    <div class="card-desc">Something beautiful is being made this month.</div>
+                </div>
+            </div>
+        </div>
+        <div class="april-footer">
+           <i>I_am_Enoch</i> 🖤
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // SECRET PASSWORDS
+        // Each category has multiple possible passwords
+        // The user must guess the CORRECT relationship
+        // ============================================
+
+        const passwords = {
+            // BLOOD category - Family relationships
+            blood: {
+                correctRoles: [
+                    { role: "Sibling", password: "brother", message: "You've always been there, through everything. Blood made us family, but love made us friends. 💙" },
+                    { role: "Sibling", password: "sister", message: "My first friend, my forever confidant. Life is better with you in it. 💖" },
+                    { role: "Parent", password: "mother", message: "Thank you for giving me life and showing me how to live it. You're my greatest blessing. 🌹" },
+                    { role: "Parent", password: "father", message: "Your strength and wisdom shaped who I am. Forever grateful. 🌟" },
+                    { role: "Child", password: "daughter", message: "You made me a parent. My heart walks around outside my body because of you. 🌸" },
+                    { role: "Child", password: "son", message: "Proud doesn't begin to cover it. You're incredible. 🌊" },
+                    { role: "Grandparent", password: "grandmother", message: "Your love is the foundation of our family. So blessed to have you. 👵💕" },
+                    { role: "Grandparent", password: "grandfather", message: "Your stories, your wisdom, your love—priceless. 👴✨" }
+                ]
+            },
+            // LOVE category - Romantic relationships
+            love: {
+                correctRoles: [
+                    { role: "Partner", password: "husband", message: "My forever person. Every day with you is a gift. 💍💗" },
+                    { role: "Partner", password: "wife", message: "You're my home, my heart, my everything. Forever grateful for you. 💑" },
+                    { role: "Partner", password: "boyfriend", message: "You make my world brighter. So glad you're mine. 💕" },
+                    { role: "Partner", password: "girlfriend", message: "Every moment with you feels like magic. You're my favorite person. 💖" },
+                    { role: "Partner", password: "fiance", message: "Counting down the days until forever with you. 💍✨" },
+                    { role: "Partner", password: "fiancee", message: "You're the answer to every prayer I didn't know I had. 💗" }
+                ]
+            },
+            // OTHER category - Chosen family, friends, soul tribe
+            other: {
+                correctRoles: [
+                    { role: "Best Friend", password: "bestfriend", message: "You're the sibling I chose. Through every season, you're there. 🌻" },
+                    { role: "Best Friend", password: "soulmate", message: "Not all soulmates are lovers. You're my kindred spirit. 🌙" },
+                    { role: "Close Friend", password: "friend", message: "Thank you for being part of my journey. You matter so much. 🤝" },
+                    { role: "Mentor", password: "mentor", message: "Your guidance changed my path. Forever grateful. 🌟" },
+                    { role: "Mentor", password: "teacher", message: "You saw something in me I didn't see in myself. Thank you. 📚" },
+                    { role: "Chosen Family", password: "chosen", message: "Family isn't just blood. You're proof of that. 💫" }
+                ]
+            }
+        };
+
+        // Current state
+        let selectedCategory = null;
+        let attempts = {};
+        let maxAttempts = 3;
+
+        // Initialize attempts counter for each category
+        for (let cat in passwords) {
+            attempts[cat] = 0;
+        }
+
+        // DOM elements
+        const passwordScreen = document.getElementById('passwordScreen');
+        const aprilLanding = document.getElementById('aprilLanding');
+        const passwordInput = document.getElementById('password');
+        const submitBtn = document.getElementById('submitBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const attemptCounter = document.getElementById('attemptCounter');
+
+        // Category card click handlers
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', () => {
+                // Remove selected class from all
+                document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+                // Add selected class to clicked card
+                card.classList.add('selected');
+                // Store selected category
+                selectedCategory = card.dataset.category;
+                // Clear any previous errors
+                errorMessage.classList.remove('show');
+                passwordInput.value = '';
+                passwordInput.focus();
+                // Update attempt counter display
+                updateAttemptDisplay();
+            });
+        });
+
+        function updateAttemptDisplay() {
+            if (selectedCategory && attempts[selectedCategory] >= maxAttempts) {
+                attemptCounter.textContent = `⚠️ No more attempts for this category. Choose another path.`;
+                submitBtn.disabled = true;
+                passwordInput.disabled = true;
+            } else if (selectedCategory) {
+                const remaining = maxAttempts - attempts[selectedCategory];
+                attemptCounter.textContent = `${remaining} attempt${remaining !== 1 ? 's' : ''} remaining for this category`;
+                submitBtn.disabled = false;
+                passwordInput.disabled = false;
+            } else {
+                attemptCounter.textContent = 'Select a category first';
+            }
+        }
+
+        function checkPassword() {
+            // Validate category selected
+            if (!selectedCategory) {
+                errorMessage.textContent = '❌ First, choose who you are to me (Blood, Love, or Other)';
+                errorMessage.classList.add('show');
+                return;
+            }
+
+            // Check attempts limit
+            if (attempts[selectedCategory] >= maxAttempts) {
+                errorMessage.textContent = `❌ Too many attempts. If you truly know me, you'd know. Try another category.`;
+                errorMessage.classList.add('show');
+                return;
+            }
+
+            const enteredPassword = passwordInput.value.trim().toLowerCase();
+
+            if (!enteredPassword) {
+                errorMessage.textContent = '❌ Enter a password';
+                errorMessage.classList.add('show');
+                return;
+            }
+
+            // Get the correct passwords for selected category
+            const categoryPasswords = passwords[selectedCategory];
+
+            // Find if entered password matches any correct role
+            const matchedRole = categoryPasswords.correctRoles.find(role => role.password === enteredPassword);
+
+            if (matchedRole) {
+                // CORRECT PASSWORD! Show the April landing page with personalized message
+                unlockApril(selectedCategory, matchedRole);
+            } else {
+                // WRONG PASSWORD
+                attempts[selectedCategory]++;
+                updateAttemptDisplay();
+
+                if (attempts[selectedCategory] >= maxAttempts) {
+                    errorMessage.textContent = `❌ That's not who you are to me. No more guesses for "${getCategoryName(selectedCategory)}".`;
+                } else {
+                    errorMessage.textContent = `❌ Wrong. You're not my ${enteredPassword}. Try again, or choose a different category.`;
+                }
+                errorMessage.classList.add('show');
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        function getCategoryName(category) {
+            const names = {
+                blood: 'BLOOD',
+                love: 'LOVE',
+                other: 'OTHER'
+            };
+            return names[category] || category;
+        }
+
+        function unlockApril(category, matchedRole) {
+            // Hide password screen, show April landing
+            passwordScreen.style.display = 'none';
+            aprilLanding.classList.add('show');
+
+            // Personalize the welcome message
+            const welcomeNameElem = document.getElementById('welcomeName');
+            const welcomeMessageElem = document.getElementById('welcomeMessage');
+            const relationshipRevealElem = document.getElementById('relationshipReveal');
+
+            // Relationship reveal content
+            let roleDisplay = '';
+            let roleEmoji = '';
+
+            switch (category) {
+                case 'blood':
+                    roleEmoji = '🩸';
+                    break;
+                case 'love':
+                    roleEmoji = '❤️';
+                    break;
+                case 'other':
+                    roleEmoji = '✨';
+                    break;
+            }
+
+            // Capitalize role for display
+            const roleCapitalized = matchedRole.role.charAt(0).toUpperCase() + matchedRole.role.slice(1);
+
+            relationshipRevealElem.innerHTML = `
+                <div class="emoji-big">${roleEmoji}</div>
+                <div class="role">You are my ${roleCapitalized}</div>
+                <div class="message">${matchedRole.message}</div>
+            `;
+
+            // Personalize welcome based on category
+            let welcomeText = '';
+            let welcomeMsg = '';
+
+            switch (category) {
+                case 'blood':
+                    welcomeText = `Welcome, Family 💙`;
+                    welcomeMsg = `Blood makes us related. Love makes us family. So glad you found your way here.`;
+                    break;
+                case 'love':
+                    welcomeText = `Welcome, My Love 💗`;
+                    welcomeMsg = `You have my heart. Always. April feels like spring because of you.`;
+                    break;
+                case 'other':
+                    welcomeText = `Welcome, Soul Tribe ✨`;
+                    welcomeMsg = `Some souls just understand each other. Thank you for being one of mine.`;
+                    break;
+            }
+
+            welcomeNameElem.textContent = welcomeText;
+            welcomeMessageElem.textContent = welcomeMsg;
+
+            // Optional: Store in session that they've unlocked
+            sessionStorage.setItem('aprilUnlocked', 'true');
+            sessionStorage.setItem('relationship', matchedRole.role);
+            sessionStorage.setItem('category', category);
+        }
+
+        // Submit on Enter key
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        submitBtn.addEventListener('click', checkPassword);
+
+        // Check if already unlocked (optional persistence)
+        if (sessionStorage.getItem('aprilUnlocked') === 'true') {
+            // Optional: Auto-show landing if previously unlocked
+            // But for security, we'll keep them on password screen unless they re-enter
+            // They'll need to enter again (which is fine)
+        }
+
+        // Add subtle animation for categories on load
+        console.log('Three keys await. Only those who truly know me will enter April.');
+    </script>
+</body>
+
+</html>
